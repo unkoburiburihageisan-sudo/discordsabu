@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord- Ultimate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #1e1f22; }
+        .discord-scrollbar::-webkit-scrollbar { width: 4px; }
+        .discord-scrollbar::-webkit-scrollbar-thumb { background: #1e1f22; border-radius: 10px; }
+        .animate-pop { animation: pop 0.2s ease-out; }
+        @keyframes pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="text-[#dbdee1] overflow-hidden">
+
+    <div id="app">
+        <div id="landing" class="h-screen flex flex-col items-center justify-center">
+            <h1 class="text-6xl font-black text-white mb-8 tracking-tighter">discord<span class="text-[#5865f2]">-</span></h1>
+            <button onclick="startApp()" class="bg-[#5865f2] hover:bg-[#4752c4] text-white px-12 py-4 rounded-full font-bold text-xl transition-all shadow-2xl">
+                チャットを開始
+            </button>
+        </div>
+
+        <div id="main-ui" class="hidden h-screen flex">
+            <nav class="w-[72px] bg-[#1e1f22] flex flex-col items-center py-3 gap-2 shrink-0 border-r border-black/20">
+                <button onclick="switchMode('dm')" id="dm-home-btn" class="w-12 h-12 bg-[#313338] rounded-2xl flex items-center justify-center text-white mb-2 transition-all">
+                    <i data-lucide="message-square"></i>
+                </button>
+                <div class="w-8 h-[2px] bg-[#35363c] mb-2"></div>
+                <div id="server-list" class="flex flex-col gap-2"></div>
+                <button onclick="openModal('server')" class="w-12 h-12 rounded-full hover:rounded-2xl bg-[#313338] text-[#23a559] flex items-center justify-center hover:bg-[#23a559] hover:text-white transition-all">
+                    <i data-lucide="plus"></i>
+                </button>
+            </nav>
+
+            <aside class="w-60 bg-[#2b2d31] flex flex-col shrink-0">
+                <div class="h-12 shadow-sm flex items-center px-4 font-bold border-b border-black/10 text-white" id="list-header">
+                    ダイレクトメッセージ
+                </div>
+                <div class="flex-1 overflow-y-auto p-2" id="sub-list">
+                    </div>
+                <div class="bg-[#232428] p-3 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-xs font-bold text-white" id="my-avatar">U</div>
+                    <div class="flex-1 min-w-0">
+                        <input id="my-id-input" onchange="updateMyId(this.value)" class="bg-transparent text-xs font-bold text-white outline-none w-full" value="User_123">
+                        <div class="text-[10px] text-zinc-400">オンライン</div>
+                    </div>
+                    <button onclick="openModal('friend')" class="text-zinc-400 hover:text-white"><i data-lucide="user-plus" class="w-4 h-4"></i></button>
+                </div>
+            </aside>
+
+            <main class="flex-1 flex flex-col bg-[#313338] min-w-0">
+                <header class="h-12 border-b border-black/10 flex items-center px-4 shadow-sm shrink-0">
+                    <i data-lucide="at-sign" class="w-5 h-5 text-zinc-500 mr-2"></i>
+                    <span id="chat-title" class="font-bold text-white">宛先を選択してください</span>
+                </header>
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 discord-scrollbar"></div>
+                
+                <div class="p-4">
+                    <form onsubmit="handleSend(event)" class="bg-[#383a40] rounded-lg flex items-center px-4 py-2 gap-3">
+                        <button type="button" onclick="sendEmoji('👍')" class="text-zinc-400 hover:text-yellow-400 transition">
+                            <i data-lucide="thumbs-up"></i>
+                        </button>
+                        <input id="chat-input" type="text" placeholder="メッセージを送信..." class="bg-transparent flex-1 outline-none text-zinc-200 py-1">
+                        <button type="submit" class="text-[#b5bac1] hover:text-white transition">
+                            <i data-lucide="send-horizontal"></i>
+                        </button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+        <div id="server-modal" class="hidden bg-[#313338] p-8 rounded-2xl w-full max-w-md animate-pop">
+            <h2 class="text-2xl font-black text-white text-center mb-6">サーバー作成</h2>
+            <div class="flex justify-center gap-4 mb-6" id="icon-selector">
+                <button onclick="selIcon('crown')" class="p-3 rounded-xl bg-[#1e1f22] text-white border-2 border-[#5865f2]" id="i-crown"><i data-lucide="crown"></i></button>
+                <button onclick="selIcon('rocket')" class="p-3 rounded-xl bg-[#1e1f22] text-zinc-500 border-2 border-transparent" id="i-rocket"><i data-lucide="rocket"></i></button>
+                <button onclick="selIcon('ghost')" class="p-3 rounded-xl bg-[#1e1f22] text-zinc-500 border-2 border-transparent" id="i-ghost"><i data-lucide="ghost"></i></button>
+            </div>
+            <input id="srv-name" type="text" placeholder="サーバー名" class="w-full bg-[#1e1f22] p-4 rounded-xl outline-none mb-6 text-white border-2 border-transparent focus:border-[#5865f2]">
+            <button onclick="execCreateServer()" class="w-full bg-[#5865f2] text-white py-3 rounded-xl font-bold">作成</button>
+        </div>
+
+        <div id="friend-modal" class="hidden bg-[#313338] p-8 rounded-2xl w-full max-w-md animate-pop">
+            <h2 class="text-2xl font-black text-white mb-2">フレンドに追加</h2>
+            <p class="text-zinc-400 text-sm mb-6">相手のIDを入力してフレンド申請を送ります。</p>
+            <input id="friend-id-input" type="text" placeholder="ユーザーIDを入力" class="w-full bg-[#1e1f22] p-4 rounded-xl outline-none mb-6 text-white border-2 border-transparent focus:border-[#5865f2]">
+            <div class="flex gap-4">
+                <button onclick="closeModal()" class="flex-1 text-zinc-400 hover:underline">キャンセル</button>
+                <button onclick="execAddFriend()" class="flex-[2] bg-[#5865f2] text-white py-3 rounded-xl font-bold">フレンド申請を送る</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let myId = "User_123";
+        let mode = 'dm'; // 'dm' or 'server'
+        let servers = [];
+        let friends = [{id: "Discord_Bot", name: "Discord Bot"}];
+        let activeTarget = null;
+        let selectedIcon = 'crown';
+
+        function startApp() {
+            document.getElementById('landing').classList.add('hidden');
+            document.getElementById('main-ui').classList.remove('hidden');
+            renderSideList();
+            lucide.createIcons();
+        }
+
+        function updateMyId(val) { 
+            myId = val; 
+            document.getElementById('my-avatar').innerText = val[0].toUpperCase();
+        }
+
+        // モード切り替え
+        function switchMode(newMode, targetId = null) {
+            mode = newMode;
+            document.getElementById('list-header').innerText = (mode === 'dm') ? "ダイレクトメッセージ" : "チャンネル";
+            renderSideList();
+            if(targetId) selectTarget(targetId);
+        }
+
+        // サイドリスト描画
+        function renderSideList() {
+            const container = document.getElementById('sub-list');
+            if (mode === 'dm') {
+                container.innerHTML = friends.map(f => `
+                    <div onclick="selectTarget('${f.id}')" class="flex items-center gap-3 p-2 rounded hover:bg-[#35373c] cursor-pointer group">
+                        <div class="w-8 h-8 rounded-full bg-zinc-600 flex items-center justify-center font-bold text-xs">${f.id[0]}</div>
+                        <span class="text-zinc-400 group-hover:text-white transition">${f.id}</span>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = `<div class="p-2 text-zinc-500 text-xs font-bold uppercase tracking-wider">テキストチャンネル</div>
+                <div class="flex items-center gap-2 p-2 rounded bg-[#3f4147] text-white cursor-pointer"><i data-lucide="hash" class="w-4 h-4"></i> 一般</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function selectTarget(id) {
+            activeTarget = id;
+            document.getElementById('chat-title').innerText = id;
+            document.getElementById('chat-messages').innerHTML = `<div class="text-center text-zinc-500 text-xs py-10"># ${id} の始まりです</div>`;
+        }
+
+        // メッセージ送信処理
+        function handleSend(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            if(!input.value || !activeTarget) return;
+            pushMessage(input.value);
+            input.value = "";
+        }
+
+        function sendEmoji(emoji) {
+            if(!activeTarget) return;
+            pushMessage(emoji, true);
+        }
+
+        function pushMessage(content, isEmoji = false) {
+            const chat = document.getElementById('chat-messages');
+            const isMention = content.includes(`@${myId}`);
+            const html = `
+                <div class="flex gap-4 p-1 px-4 hover:bg-black/5 transition ${isMention ? 'bg-[#403e2b] border-l-4 border-[#f0b232]' : ''}">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-white shrink-0">${myId[0]}</div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm hover:underline cursor-pointer">${myId}</span>
+                            <span class="text-[10px] text-zinc-500">今日 19:00</span>
+                        </div>
+                        <p class="${isEmoji ? 'text-4xl' : 'text-zinc-200'} text-sm leading-6">${content}</p>
+                    </div>
+                </div>
+            `;
+            chat.innerHTML += html;
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // サーバー作成
+        function execCreateServer() {
+            const name = document.getElementById('srv-name').value;
+            if(!name) return;
+            const srv = { id: name, name, icon: selectedIcon };
+            servers.push(srv);
+            renderServers();
+            closeModal();
+            switchMode('server', name);
+        }
+
+        function renderServers() {
+            const list = document.getElementById('server-list');
+            list.innerHTML = servers.map(s => `
+                <button onclick="switchMode('server', '${s.id}')" class="w-12 h-12 rounded-[24px] hover:rounded-[16px] bg-[#313338] flex items-center justify-center transition-all hover:bg-[#5865f2] text-white">
+                    <i data-lucide="${s.icon}"></i>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // フレンド追加 (ID入力)
+        function execAddFriend() {
+            const fId = document.getElementById('friend-id-input').value;
+            if(!fId) return;
+            friends.push({id: fId, name: fId});
+            renderSideList();
+            closeModal();
+            alert(fId + " にフレンド申請を送信しました（自動承認されました）");
+        }
+
+        // モーダル制御
+        function openModal(type) {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('server-modal').classList.toggle('hidden', type !== 'server');
+            document.getElementById('friend-modal').classList.toggle('hidden', type !== 'friend');
+        }
+        function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+        function selIcon(id) {
+            selectedIcon = id;
+            document.querySelectorAll('#icon-selector button').forEach(b => b.classList.replace('text-white', 'text-zinc-500'));
+            document.getElementById(`i-${id}`).classList.replace('text-zinc-500', 'text-white');
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
